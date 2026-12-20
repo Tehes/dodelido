@@ -1,5 +1,13 @@
 # Dodelido
 
+| Home                   | Mid-game            | Game over         |
+| :--------------------: | :-----------------: | :---------------: |
+| ![Choose a time limit] | ![Om for the sloth] | ![New high score] |
+
+[Choose a time limit]: img/home.png
+[Om for the sloth]: img/game.png
+[New high score]: img/result.png
+
 Two blue penguins and a yellow whale. Do you tap the penguin, the blue key, or **Dodelido**?
 
 Dodelido is a single-player reaction game. Compare the animals and colors on three piles of cards
