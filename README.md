@@ -57,7 +57,6 @@ browser can save the files it needs.
 ## Credits
 
 - Inspired by the card game Dodelido.
-- Browser game by [Tino Sabetta](https://github.com/Tehes)
 - Animal illustrations by [catalyststuff](https://www.magnific.com/author/catalyststuff)
 - [Fredoka](https://fonts.google.com/specimen/Fredoka) by the Fredoka Project Authors ([SIL Open Font License](fonts/OFL.txt))
 
