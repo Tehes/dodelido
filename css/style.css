@@ -450,27 +450,22 @@ ANIMALS AND COLORS
 
 [data-color="Purple"] {
 	--color: var(--purple);
-	--edge: #a361dc;
 }
 
 [data-color="White"] {
 	--color: #fff;
-	--edge: #bcbac1;
 }
 
 [data-color="Blue"] {
 	--color: var(--blue);
-	--edge: #3775d4;
 }
 
 [data-color="Yellow"] {
 	--color: var(--yellow);
-	--edge: #dbb916;
 }
 
 [data-color="Green"] {
 	--color: var(--green);
-	--edge: #69b619;
 }
 
 [data-color="Black"] {
@@ -581,11 +576,21 @@ ANSWER PAD
 }
 
 .colors button {
-	background: var(--color);
+	container-type: size;
 }
 
-.colors [data-color="White"] {
-	border-color: #c9c7ce;
+.colors button::before {
+	content: "";
+	width: min(68cqw, 76cqh);
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: var(--color);
+	box-shadow: inset 0 0 0 1.25px rgb(16 13 74 / 12%);
+	pointer-events: none;
+}
+
+.colors [data-color="White"]::before {
+	box-shadow: inset 0 0 0 2px #a5a2b9;
 }
 
 .words button {
