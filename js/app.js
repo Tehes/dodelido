@@ -214,4 +214,8 @@ async function init() {
 	});
 }
 
-init();
+globalThis.app = {
+	init,
+};
+
+globalThis.app.init();
