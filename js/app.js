@@ -65,9 +65,15 @@ function drawIndex(max) {
 	return upperBounds.findIndex((limit) => roll <= limit);
 }
 
-function drawCard(animals, opening) {
-	const animal = animals[drawIndex(opening ? 100 : 105)];
-	const color = cardColors[drawIndex(100)];
+function drawCard(animals, previousCard) {
+	let animal = animals[drawIndex(previousCard ? 105 : 100)];
+	let color = cardColors[drawIndex(100)];
+
+	// Redraw only regular cards so a duplicate doesn't increase the T-Rex odds.
+	while (previousCard && animal === previousCard.animal && color === previousCard.color) {
+		animal = animals[drawIndex(100)];
+		color = cardColors[drawIndex(100)];
+	}
 
 	return { animal, color: animal === "T-Rex" ? "Black" : color };
 }
@@ -156,10 +162,9 @@ function showCard(slot, animal, color) {
 }
 
 function play() {
-	const opening = cards.length === 0;
-	const drawCount = opening ? slots.length : 1;
+	const drawCount = cards.length === 0 ? slots.length : 1;
 	for (let i = 0; i < drawCount; i++) {
-		const card = drawCard(animalList, opening);
+		const card = drawCard(animalList, cards[nextSlot]);
 		const slot = slots[nextSlot];
 		cards[nextSlot] = card;
 		showCard(slot, card.animal, card.color);
