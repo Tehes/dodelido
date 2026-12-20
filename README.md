@@ -32,7 +32,8 @@ If you see a blue penguin, a yellow whale and a green turtle, tap **Nothing**.
 
 - **Sloth** – Tap **Om** once for each visible sloth before giving your answer.
   With two sloths and a whale on three yellow cards, tap **Om → Om → Yellow**.
-- **T-Rex** – Tap the T-Rex card immediately, even if a sloth is visible.
+- **T-Rex** – Tap the T-Rex card before the red bar runs out, even if a sloth is visible.
+  You have **1 second** in 3-second mode, **1.5 seconds** in 6-second mode and **2 seconds** in 9-second mode.
   You keep your score and get three new cards. A T-Rex can only appear when a single card changes.
 
 ## High scores and offline play

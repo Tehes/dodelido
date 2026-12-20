@@ -12,6 +12,7 @@ const AUTO_RELOAD_ON_SW_UPDATE = false; // let the app choose when to reload
 
 const cardColors = ["Purple", "White", "Blue", "Yellow", "Green"];
 const upperBounds = [20, 40, 60, 80, 100, 105];
+const tRexDurationsMs = { 3: 1000, 6: 1500, 9: 2000 };
 
 const cards = [];
 let animalList;
@@ -20,6 +21,7 @@ let gameScore = 0;
 let keyword = "";
 let input = "";
 let timerDuration;
+let turnDurationMs;
 let deadline;
 let remaining;
 let timerFrame;
@@ -139,7 +141,7 @@ function finishGame(timedOut) {
 }
 
 function updateTimer() {
-	const fraction = (deadline - performance.now()) / (timerDuration * 1000);
+	const fraction = (deadline - performance.now()) / turnDurationMs;
 	if (fraction <= 0) {
 		finishGame(true);
 		return;
@@ -151,7 +153,6 @@ function updateTimer() {
 function showCard(slot, animal, color) {
 	slot.dataset.animal = animal;
 	slot.dataset.color = color;
-	slot.disabled = animal !== "T-Rex";
 }
 
 function play() {
@@ -167,11 +168,17 @@ function play() {
 	}
 
 	keyword = getKeyword(cards);
+	const isTRex = keyword === "T-Rex";
+	for (const slot of slots) {
+		slot.disabled = !isTRex;
+	}
 	input = "";
 	displayInput.textContent = "";
 
 	cancelAnimationFrame(timerFrame);
-	deadline = performance.now() + timerDuration * 1000;
+	timerFill.classList.toggle("danger", isTRex);
+	turnDurationMs = isTRex ? tRexDurationsMs[timerDuration] : timerDuration * 1000;
+	deadline = performance.now() + turnDurationMs;
 	updateTimer();
 }
 

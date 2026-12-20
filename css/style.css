@@ -337,6 +337,10 @@ SCORES AND TIMER
 	will-change: transform;
 }
 
+#timer .danger {
+	background: #ed2035;
+}
+
 /*
 -------------------------------------------------------------------
 BUTTONS
