@@ -16,7 +16,7 @@ const tRexDurationsMs = { 3: 1000, 6: 1500, 9: 2000 };
 
 const cards = [];
 let animalList;
-let nextSlot = 0;
+let lastSlot = null;
 let gameScore = 0;
 let keyword = "";
 let input = "";
@@ -161,15 +161,23 @@ function showCard(slot, animal, color) {
 	slot.dataset.color = color;
 }
 
+function dealCard(index) {
+	const card = drawCard(animalList, cards[index]);
+	const slot = slots[index];
+	cards[index] = card;
+	showCard(slot, card.animal, card.color);
+	slot.classList.add("deal");
+}
+
 function play() {
-	const drawCount = cards.length === 0 ? slots.length : 1;
-	for (let i = 0; i < drawCount; i++) {
-		const card = drawCard(animalList, cards[nextSlot]);
-		const slot = slots[nextSlot];
-		cards[nextSlot] = card;
-		showCard(slot, card.animal, card.color);
-		slot.classList.add("deal");
-		nextSlot = (nextSlot + 1) % slots.length;
+	if (cards.length === 0) {
+		for (const index of slots.keys()) {
+			dealCard(index);
+		}
+	} else {
+		const available = [...slots.keys()].filter((index) => index !== lastSlot);
+		lastSlot = available[Math.floor(Math.random() * available.length)];
+		dealCard(lastSlot);
 	}
 
 	keyword = getKeyword(cards);
@@ -189,7 +197,7 @@ function play() {
 
 function clearCards() {
 	cards.length = 0;
-	nextSlot = 0;
+	lastSlot = null;
 	for (const slot of slots) {
 		delete slot.dataset.color;
 		delete slot.dataset.animal;

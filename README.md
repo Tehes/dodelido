@@ -11,8 +11,8 @@ The game ends when you tap the wrong answer or run out of time.
 ## How to play
 
 Set the timer to **3, 6, or 9 seconds** per turn and tap **Start!**
-Three cards appear at once. After each correct answer, a new card lands on the next pile,
-starting on the left and moving to the right. Only the top card of each pile counts.
+Three cards appear at once. After each correct answer, a new card lands on a random pile.
+The same pile is never chosen twice in a row. Only the top card of each pile counts.
 The orange bar shows how much time you have left. Tap the pause button to take a break.
 The game also pauses when you switch tabs or apps.
 
