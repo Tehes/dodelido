@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 522 146">
+	<defs>
+		<linearGradient id="yellow" x2="0" y2="1">
+			<stop stop-color="#ffe137"/>
+			<stop offset="1" stop-color="#ffc400"/>
+		</linearGradient>
+		<linearGradient id="blue" x2="0" y2="1">
+			<stop stop-color="#62c6ff"/>
+			<stop offset="1" stop-color="#3199fa"/>
+		</linearGradient>
+		<linearGradient id="green" x2="0" y2="1">
+			<stop stop-color="#b3ff39"/>
+			<stop offset="1" stop-color="#7ee600"/>
+		</linearGradient>
+		<linearGradient id="purple" x2="0" y2="1">
+			<stop stop-color="#e391ff"/>
+			<stop offset="1" stop-color="#c250f5"/>
+		</linearGradient>
+		<path id="o" fill-rule="evenodd" d="M37 0C60 0 74 16 74 37S59 75 37 75 0 59 0 37 15 0 37 0ZM37 24C22 24 22 51 37 51S52 24 37 24Z"/>
+		<path id="d" fill-rule="evenodd" d="M47 36V12Q47 0 60 0H63Q75 0 75 12V93Q75 104 64 104H60Q50 104 48 97C34 115 0 103 0 67 0 35 27 21 47 36ZM37 54C22 54 22 81 37 81S52 54 37 54Z"/>
+		<g id="letters">
+			<path fill="url(#yellow)" fill-rule="evenodd" transform="translate(6 32) rotate(-9)" d="M0 13Q0 0 14 0H35C108 0 108 104 33 104H14Q0 104 0 91ZM31 28V76C62 76 63 28 31 28Z"/>
+			<use href="#o" x="90" y="43" fill="url(#yellow)"/>
+			<use href="#d" transform="translate(160 9) rotate(-1)" fill="url(#blue)"/>
+			<path fill="url(#blue)" fill-rule="evenodd" transform="translate(231 34)" d="M26 44C30 56 46 53 53 49 65 43 75 62 62 69 36 84 0 74 0 38 0 15 16 0 38 0 59 0 72 14 72 33Q72 44 59 44ZM25 29H47C47 17 27 15 25 29Z"/>
+			<rect x="302" y="8" width="29" height="101" rx="12" transform="rotate(4 317 58)" fill="url(#green)"/>
+			<g fill="url(#green)" transform="rotate(4 347 64)">
+				<rect x="335" y="44" width="28" height="68" rx="12"/>
+				<rect x="335" y="13" width="28" height="26" rx="12"/>
+			</g>
+			<use href="#d" transform="translate(372 3) rotate(7)" fill="url(#purple)"/>
+			<use href="#o" transform="translate(446 43) rotate(6)" fill="url(#purple)"/>
+		</g>
+	</defs>
+	<path d="M44 60L51 94M127 76V85M198 70V78M402 69V77M479 81V89" stroke="#100c4c" stroke-width="34" stroke-linecap="round"/>
+	<g stroke="#100c4c" stroke-width="13" stroke-linejoin="round">
+		<use href="#letters" y="6"/>
+		<use href="#letters"/>
+	</g>
+	<use href="#letters"/>
+	<path d="M17 43L35 40M218 17H222M320 16H323M354 21H356M432 21L435 22" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="5" opacity=".36"/>
+</svg>

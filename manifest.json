@@ -1,15 +1,29 @@
 {
     "short_name": "Dodelido",
     "name": "Dodelido",
+    "description": "Which animal or color appears most often? Compare the cards in Dodelido and tap your answer before time runs out.",
+    "lang": "en",
     "icons": [
         {
-            "src": "icons/dodelido180x180.png",
+            "src": "icons/app-icon.svg",
+            "type": "image/svg+xml",
+            "sizes": "any",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "icons/192x192.png",
             "type": "image/png",
-            "sizes": "180x180"
+            "sizes": "192x192"
+        },
+        {
+            "src": "icons/512x512.png",
+            "type": "image/png",
+            "sizes": "512x512",
+            "purpose": "any maskable"
         }
     ],
     "start_url": "./",
-    "background_color": "#eee",
+    "background_color": "#fff9ef",
     "display": "standalone",
-    "theme_color": "#eee"
+    "theme_color": "#fff9ef"
 }

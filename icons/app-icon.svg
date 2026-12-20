@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+	<defs>
+		<linearGradient id="blue" x2="0" y2="1">
+			<stop stop-color="#62c6ff"/>
+			<stop offset="1" stop-color="#3199fa"/>
+		</linearGradient>
+		<linearGradient id="green" x2="0" y2="1">
+			<stop stop-color="#b3ff39"/>
+			<stop offset="1" stop-color="#7ee600"/>
+		</linearGradient>
+		<linearGradient id="purple" x2="0" y2="1">
+			<stop stop-color="#e391ff"/>
+			<stop offset="1" stop-color="#c250f5"/>
+		</linearGradient>
+		<linearGradient id="yellow" x2="0" y2="1">
+			<stop stop-color="#ffe137"/>
+			<stop offset="1" stop-color="#ffc400"/>
+		</linearGradient>
+		<filter id="shadow" x="-35%" y="-30%" width="170%" height="170%">
+			<feDropShadow dx="0" dy="10" stdDeviation="7" flood-color="#201047" flood-opacity=".28"/>
+		</filter>
+		<path id="letter" d="M0 13Q0 0 14 0H35C108 0 108 104 33 104H14Q0 104 0 91Z"/>
+	</defs>
+	<rect width="512" height="512" fill="#fff9ef"/>
+	<g stroke-width="12" filter="url(#shadow)">
+		<g stroke="#fff">
+			<rect x="98" y="153" width="166" height="230" rx="26" fill="url(#blue)" transform="rotate(-20 181 268)"/>
+			<rect x="248" y="153" width="166" height="230" rx="26" fill="url(#green)" transform="rotate(20 331 268)"/>
+		</g>
+		<g filter="url(#shadow)">
+			<rect x="152" y="127" width="208" height="254" rx="30" fill="#c6bcd6" stroke="#c6bcd6"/>
+			<rect x="152" y="120" width="208" height="254" rx="30" fill="url(#purple)" stroke="#fff"/>
+		</g>
+	</g>
+	<g transform="translate(261 239) rotate(-9) scale(1.55) translate(-44 -52)">
+		<g fill="#100c4c" stroke="#100c4c" stroke-width="13" stroke-linejoin="round">
+			<use href="#letter" y="6"/>
+			<use href="#letter"/>
+		</g>
+		<use href="#letter" fill="url(#yellow)"/>
+		<path fill="#100c4c" d="M31 28V76C62 76 63 28 31 28Z"/>
+		<path d="M10 12Q10 9 15 9H31" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".48"/>
+	</g>
+</svg>

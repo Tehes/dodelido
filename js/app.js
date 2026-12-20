@@ -5,13 +5,12 @@ Imports
 import { initServiceWorker } from "./service-worker-manager.js";
 
 /* --------------------------------------------------------------------------------------------------
-Configuration and game state
+Variables
 ---------------------------------------------------------------------------------------------------*/
+const USE_SERVICE_WORKER = true; // enable or disable SW for this project
+const AUTO_RELOAD_ON_SW_UPDATE = false; // let the app choose when to reload
 
-const USE_SERVICE_WORKER = true;
-const AUTO_RELOAD_ON_SW_UPDATE = false;
-
-const cardColors = ["Lila", "Weiß", "Blau", "Gelb", "Grün"];
+const cardColors = ["Purple", "White", "Blue", "Yellow", "Green"];
 const upperBounds = [20, 40, 60, 80, 100, 105];
 
 const cards = [];
@@ -20,27 +19,43 @@ let nextSlot = 0;
 let gameScore = 0;
 let keyword = "";
 let input = "";
-let roundTimer;
 let timerDuration;
+let deadline;
+let remaining;
+let timerFrame;
+let highScore;
 
-/* --------------------------------------------------------------------------------------------------
-DOM references
----------------------------------------------------------------------------------------------------*/
+// DOM references
 
-const startButton = document.querySelector(".start");
-const helpButton = document.querySelector(".help");
-const instructions = document.querySelector("aside");
-const gameSpace = document.querySelector("main");
-const slots = gameSpace.querySelectorAll("div");
+const { body } = document;
+const startButton = document.querySelector("#menu .start");
+const startButtons = document.querySelectorAll(".start");
+const backButtons = document.querySelectorAll(".back");
+const helpButtons = document.querySelectorAll(".help");
+const durations = document.querySelector(".durations");
+const durationOptions = durations.querySelectorAll("input");
+const pauseButton = document.querySelector("#pause");
+const pauseDialog = document.querySelector("#pauseDialog");
+const resumeButton = document.querySelector("#resume");
+const helpDialog = document.querySelector("#helpDialog");
+const closeHelp = document.querySelector("#closeHelp");
+const gameSpace = document.querySelector("#cards");
+const slots = gameSpace.querySelectorAll("button");
 const buttons = document.querySelector("#buttons");
-const slider = document.querySelector("#timer input");
-const displayTimer = document.querySelector("#timer span");
-const displayGameScore = document.querySelector("#gameScore span");
-const displayHighScore = document.querySelector("#highScore span");
+const timerFill = document.querySelector("#timer div");
+const displayInput = document.querySelector("#input");
+const displayGameScore = document.querySelector("#gameScore strong");
+const displayHighScore = document.querySelector("#highScore strong");
+const resultTitle = document.querySelector("#result h2");
+const record = document.querySelector("#record");
+const given = document.querySelector("#given");
+const correct = document.querySelector("#correct");
 
 /* --------------------------------------------------------------------------------------------------
-Card draws and game rules
+functions
 ---------------------------------------------------------------------------------------------------*/
+
+// Card draws and game rules
 
 function drawIndex(max) {
 	// The first interval includes zero and the last five rolls are reserved for the T-Rex.
@@ -48,11 +63,11 @@ function drawIndex(max) {
 	return upperBounds.findIndex((limit) => roll <= limit);
 }
 
-function drawCard(animals) {
-	const animal = animals[drawIndex(105)];
+function drawCard(animals, opening) {
+	const animal = animals[drawIndex(opening ? 100 : 105)];
 	const color = cardColors[drawIndex(100)];
 
-	return { animal, color: animal === "T-Rex" ? "Schwarz" : color };
+	return { animal, color: animal === "T-Rex" ? "Black" : color };
 }
 
 function getKeyword(cards) {
@@ -69,10 +84,10 @@ function getKeyword(cards) {
 
 	const animalCount = Math.max(...Object.values(animals));
 	const colorCount = Math.max(...Object.values(colors));
-	const prefix = "Om ".repeat(animals.Faultier || 0);
+	const prefix = "Om ".repeat(animals.Sloth || 0);
 
 	if (animalCount === colorCount) {
-		return prefix + (animalCount > 1 ? "Dodelido" : "Nichts");
+		return prefix + (animalCount > 1 ? "Dodelido" : "Nothing");
 	}
 
 	const counts = animalCount > colorCount ? animals : colors;
@@ -80,97 +95,172 @@ function getKeyword(cards) {
 	return prefix + Object.keys(counts).find((name) => counts[name] === highestCount);
 }
 
-/* --------------------------------------------------------------------------------------------------
-Timer, rounds and scoring
----------------------------------------------------------------------------------------------------*/
+// Timer, rounds and scoring
 
-function showTimer(duration) {
-	timerDuration = duration;
-	displayTimer.textContent = duration;
-	displayHighScore.textContent = localStorage.getItem(`Dodelido_highscore_${duration}`) || 0;
+function selectDuration() {
+	timerDuration = Number(durations.querySelector(":checked").value);
+	try {
+		highScore = Number(localStorage.getItem(`Dodelido_highscore_${timerDuration}`));
+	} catch (error) {
+		console.warn("Could not read the high score:", error);
+		highScore = 0;
+	}
+	displayHighScore.textContent = highScore;
+}
+
+function saveScore() {
+	record.hidden = gameScore <= highScore;
+	if (record.hidden) {
+		return;
+	}
+
+	highScore = gameScore;
+	displayHighScore.textContent = highScore;
+	try {
+		localStorage.setItem(`Dodelido_highscore_${timerDuration}`, highScore);
+	} catch (error) {
+		console.warn("Could not save the high score:", error);
+	}
+}
+
+function finishGame(timedOut) {
+	cancelAnimationFrame(timerFrame);
+	if (timedOut) {
+		timerFill.style.transform = "translateX(-100%)";
+	}
+	body.dataset.state = "over";
+	for (const slot of slots) {
+		slot.disabled = true;
+	}
+	saveScore();
+	resultTitle.textContent = timedOut ? "Time’s up!" : "Not quite!";
+	given.textContent = input ? input.replaceAll(" ", " → ") : "–";
+	correct.textContent = keyword === "T-Rex" ? "Tap the T-Rex" : keyword.replaceAll(" ", " → ");
+}
+
+function updateTimer() {
+	const fraction = (deadline - performance.now()) / (timerDuration * 1000);
+	if (fraction <= 0) {
+		finishGame(true);
+		return;
+	}
+	timerFill.style.transform = `translateX(${(fraction - 1) * 100}%)`;
+	timerFrame = requestAnimationFrame(updateTimer);
+}
+
+function showCard(slot, animal, color) {
+	slot.dataset.animal = animal;
+	slot.dataset.color = color;
+	slot.disabled = animal !== "T-Rex";
 }
 
 function play() {
-	const card = drawCard(animalList);
-	const slot = slots[nextSlot];
-	cards[nextSlot] = card;
-	nextSlot = (nextSlot + 1) % slots.length;
+	const opening = cards.length === 0;
+	const drawCount = opening ? slots.length : 1;
+	for (let i = 0; i < drawCount; i++) {
+		const card = drawCard(animalList, opening);
+		const slot = slots[nextSlot];
+		cards[nextSlot] = card;
+		showCard(slot, card.animal, card.color);
+		slot.classList.add("deal");
+		nextSlot = (nextSlot + 1) % slots.length;
+	}
+
 	keyword = getKeyword(cards);
 	input = "";
+	displayInput.textContent = "";
 
-	slot.dataset.color = card.color;
-	slot.dataset.animal = card.animal;
-	slot.classList.add("wiggle");
-
-	clearTimeout(roundTimer);
-	roundTimer = setTimeout(() => {
-		alert(`${timerDuration} Sekunden sind um.`);
-		reset();
-	}, timerDuration * 1000);
+	cancelAnimationFrame(timerFrame);
+	deadline = performance.now() + timerDuration * 1000;
+	updateTimer();
 }
 
 function clearCards() {
 	cards.length = 0;
 	nextSlot = 0;
-	keyword = "";
-	input = "";
-
 	for (const slot of slots) {
 		delete slot.dataset.color;
 		delete slot.dataset.animal;
-		slot.classList.remove("wiggle");
+		slot.disabled = true;
+		slot.classList.remove("deal");
 	}
 }
 
-function reset() {
-	clearTimeout(roundTimer);
+function startGame() {
 	clearCards();
-
-	if (gameScore > Number(displayHighScore.textContent)) {
-		localStorage.setItem(`Dodelido_highscore_${timerDuration}`, gameScore);
-		displayHighScore.textContent = gameScore;
-	}
 	gameScore = 0;
 	displayGameScore.textContent = gameScore;
+	body.dataset.state = "playing";
+	play();
 }
 
-/* --------------------------------------------------------------------------------------------------
-Event handlers
----------------------------------------------------------------------------------------------------*/
+function showMenu() {
+	if (body.dataset.state === "paused") {
+		saveScore();
+		pauseDialog.close();
+	}
+	body.dataset.state = "menu";
+	clearCards();
+	showCard(slots[0], "Penguin", "Yellow");
+	showCard(slots[1], "Sloth", "Purple");
+	showCard(slots[2], "Whale", "Green");
+}
+
+function pauseGame() {
+	if (body.dataset.state !== "playing") {
+		return;
+	}
+	cancelAnimationFrame(timerFrame);
+	remaining = deadline - performance.now();
+	if (remaining <= 0) {
+		finishGame(true);
+		return;
+	}
+	body.dataset.state = "paused";
+	pauseDialog.showModal();
+}
+
+function resumeGame() {
+	if (body.dataset.state !== "paused") {
+		return;
+	}
+	body.dataset.state = "playing";
+	deadline = performance.now() + remaining;
+	updateTimer();
+}
+
+// Event handlers
 
 function answer(event) {
-	const button = event.target.closest("li");
-	if (!button || !keyword) {
+	const button = event.target.closest("button");
+	if (!button || button.disabled || body.dataset.state !== "playing") {
+		return;
+	}
+	// A tap can arrive after the deadline but before the next animation frame.
+	if (performance.now() >= deadline) {
+		finishGame(true);
 		return;
 	}
 
-	if (keyword === "T-Rex") {
-		alert("Du hättest den T-Rex anklicken müssen");
-		reset();
+	const value = button.dataset.animal || button.dataset.color || button.textContent;
+	if (value === "T-Rex") {
+		clearCards();
+		play();
 		return;
 	}
 
-	input = `${input} ${button.textContent.trim()}`.trim();
+	input = `${input} ${value}`.trim();
 	if (!keyword.startsWith(input)) {
-		alert(`Das war leider falsch. Richtig wäre '${keyword}' gewesen.`);
-		reset();
-		return;
-	}
-
-	if (keyword === input) {
+		finishGame(false);
+	} else if (keyword === input) {
 		gameScore++;
 		displayGameScore.textContent = gameScore;
+		displayGameScore.classList.add("pop");
 		play();
+	} else {
+		displayInput.textContent = input;
 	}
 }
-
-function toggleHelp() {
-	instructions.classList.toggle("hidden");
-}
-
-/* --------------------------------------------------------------------------------------------------
-Initialization
----------------------------------------------------------------------------------------------------*/
 
 async function init() {
 	initServiceWorker({
@@ -178,14 +268,54 @@ async function init() {
 		autoReloadOnSwUpdate: AUTO_RELOAD_ON_SW_UPDATE,
 	});
 
-	slider.value = localStorage.getItem("Dodelido_timerDuration") || 9;
-	showTimer(slider.value);
-	slider.addEventListener("input", (event) => {
-		showTimer(event.target.value);
-		localStorage.setItem("Dodelido_timerDuration", timerDuration);
+	try {
+		const saved = localStorage.getItem("Dodelido_timerDuration");
+		for (const radio of durationOptions) {
+			if (radio.value === saved) {
+				radio.checked = true;
+			}
+		}
+	} catch (error) {
+		console.warn("Could not read the timer duration:", error);
+	}
+	selectDuration();
+	showMenu();
+
+	durations.addEventListener("change", () => {
+		selectDuration();
+		try {
+			localStorage.setItem("Dodelido_timerDuration", timerDuration);
+		} catch (error) {
+			console.warn("Could not save the timer duration:", error);
+		}
 	});
-	helpButton.addEventListener("click", toggleHelp);
-	instructions.addEventListener("click", toggleHelp);
+
+	for (const button of helpButtons) {
+		button.addEventListener("click", () => helpDialog.showModal());
+	}
+	closeHelp.addEventListener("click", () => helpDialog.close());
+	helpDialog.addEventListener("click", (event) => {
+		const rect = helpDialog.getBoundingClientRect();
+		const { clientX: x, clientY: y } = event;
+		if (event.target === helpDialog && (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom)) {
+			helpDialog.close();
+		}
+	});
+
+	pauseButton.addEventListener("click", pauseGame);
+	resumeButton.addEventListener("click", () => pauseDialog.close());
+	pauseDialog.addEventListener("close", resumeGame);
+	document.addEventListener("visibilitychange", () => {
+		if (document.hidden) {
+			pauseGame();
+		}
+	});
+	document.addEventListener("keydown", (event) => {
+		if (event.key === "Escape" && !event.repeat && body.dataset.state === "playing") {
+			event.preventDefault();
+			pauseGame();
+		}
+	});
 
 	try {
 		const response = await fetch(new URL("../data/animals.json", import.meta.url), { cache: "no-cache" });
@@ -195,25 +325,30 @@ async function init() {
 		animalList = await response.json();
 	} catch (error) {
 		console.error("Could not load animals:", error);
+		startButton.textContent = "Reload";
+		startButton.disabled = false;
+		startButton.addEventListener("click", () => location.reload());
 		return;
 	}
 
-	startButton.addEventListener("click", () => {
-		reset();
-		play();
-	});
+	startButton.disabled = false;
+	for (const button of startButtons) {
+		button.addEventListener("click", startGame);
+	}
+	for (const button of backButtons) {
+		button.addEventListener("click", showMenu);
+	}
 	buttons.addEventListener("click", answer);
-	gameSpace.addEventListener("click", (event) => {
-		if (event.target.dataset.animal === "T-Rex") {
-			clearCards();
-			play();
-		}
-	});
+	gameSpace.addEventListener("click", answer);
 	gameSpace.addEventListener("animationend", (event) => {
-		event.target.classList.remove("wiggle");
+		event.target.classList.remove("deal");
 	});
+	displayGameScore.addEventListener("animationend", () => displayGameScore.classList.remove("pop"));
 }
 
+/* --------------------------------------------------------------------------------------------------
+public members, exposed with return statement
+---------------------------------------------------------------------------------------------------*/
 globalThis.app = {
 	init,
 };

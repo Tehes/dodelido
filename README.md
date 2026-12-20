@@ -1,6 +1,6 @@
 # Dodelido
 
-Two blue cards, each showing a penguin. Do you tap **Pinguin** (penguin), **Blau** (blue), or **Dodelido**?
+Two blue penguins and a yellow whale. Do you tap the penguin, the blue key, or **Dodelido**?
 
 Dodelido is a single-player reaction game. Compare the animals and colors on three piles of cards
 and pick the right answer before time runs out. Each correct answer earns you one point.
@@ -10,8 +10,11 @@ The game ends when you tap the wrong answer or run out of time.
 
 ## How to play
 
-The game is in German. Set the timer to **3, 6, or 9 seconds** per card and tap **Start!**
-New cards land on each of the three piles in turn. Only the top card of each pile counts.
+Set the timer to **3, 6, or 9 seconds** per turn and tap **Start!**
+Three cards appear at once. After each correct answer, a new card lands on the next pile,
+starting on the left and moving to the right. Only the top card of each pile counts.
+The orange bar shows how much time you have left. Tap the pause button to take a break.
+The game also pauses when you switch tabs or apps.
 
 Compare how often the most common animal appears with how often the most common color appears.
 
@@ -20,22 +23,23 @@ Compare how often the most common animal appears with how often the most common 
 | One animal appears more often than any single color. | That animal |
 | One color appears more often than any single animal. | That color |
 | The most common animal and color both appear twice or both appear three times. | **Dodelido** |
-| No animal or color repeats. | **Nichts** (nothing) |
+| No animal or color repeats. | **Nothing** |
 
-For the two blue penguin cards, tap **Dodelido**. If you see just one penguin card and
-the other piles are empty, tap **Nichts**.
+For the two blue penguins and the yellow whale, tap **Dodelido**. Both penguin and blue appear twice.
+If you see a blue penguin, a yellow whale and a green turtle, tap **Nothing**.
 
 ### Two animals change the rules
 
-- **Sloth (Faultier)** – Tap **Om** once for each visible sloth before giving your answer.
-  With two sloths and a whale on three yellow cards, tap **Om → Om → Gelb** (yellow).
+- **Sloth** – Tap **Om** once for each visible sloth before giving your answer.
+  With two sloths and a whale on three yellow cards, tap **Om → Om → Yellow**.
 - **T-Rex** – Tap the T-Rex card immediately, even if a sloth is visible.
-  All three piles clear and you keep your score.
+  You keep your score and get three new cards. A T-Rex can only appear when a single card changes.
 
 ## High scores and offline play
 
 Your browser remembers your last timer setting and saves a separate high score for each time limit.
-**Best** shows your record for the selected time limit.
+**Best** shows your high score for the selected time limit. When the game ends, the last cards
+stay visible so you can compare your answer with the correct one.
 
 You can add Dodelido to your home screen. Before playing offline for the first time, open the game
 while connected to the internet. Wait for the page to load fully, then reload it once so your
@@ -45,6 +49,7 @@ browser can save the files it needs.
 
 - Browser game by [Tino Sabetta](https://github.com/Tehes)
 - Animal illustrations by [catalyststuff](https://www.magnific.com/author/catalyststuff)
+- [Fredoka](https://fonts.google.com/specimen/Fredoka) by the Fredoka Project Authors ([SIL Open Font License](fonts/OFL.txt))
 
 ## License and usage
 

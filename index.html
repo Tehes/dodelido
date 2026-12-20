@@ -1,123 +1,155 @@
 <!DOCTYPE HTML>
-<html lang="de">
+<html lang="en">
 
 <head>
 	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<meta name="theme-color" content="#eee" media="(prefers-color-scheme: light)">
-	<meta name="theme-color" content="#474747" media="(prefers-color-scheme: dark)">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+	<meta name="theme-color" content="#fff9ef" media="(prefers-color-scheme: light)">
+	<meta name="theme-color" content="#1c1b33" media="(prefers-color-scheme: dark)">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-title" content="Dodelido">
 	<meta name="apple-mobile-web-app-status-bar-style" content="black">
 
 	<title>Dodelido</title>
 
+	<!-- SEO -->
 	<meta name="description"
-		content="Welches Tier oder welche Farbe kommt am häufigsten vor? Tippe bei Dodelido die richtige Antwort an, bevor die Zeit abläuft.">
+		content="Which animal or color appears most often? Compare the cards in Dodelido and tap your answer before time runs out.">
 	<link rel="canonical" href="https://tehes.github.io/dodelido/">
 	<meta name="author" content="Tino Sabetta">
 
+	<!-- Open Graph -->
 	<meta property="og:type" content="website">
 	<meta property="og:title" content="Dodelido">
 	<meta property="og:description"
-		content="Welches Tier oder welche Farbe kommt am häufigsten vor? Tippe bei Dodelido die richtige Antwort an, bevor die Zeit abläuft.">
+		content="Which animal or color appears most often? Compare the cards in Dodelido and tap your answer before time runs out.">
 	<meta property="og:url" content="https://tehes.github.io/dodelido/">
-	<meta property="og:image" content="https://tehes.github.io/dodelido/icons/dodelido180x180.png">
-	<meta property="og:image:alt" content="Bunter Dodelido-Schriftzug auf dunkelgrauem Hintergrund">
+	<meta property="og:image" content="https://tehes.github.io/dodelido/img/og.png">
+	<meta property="og:image:type" content="image/png">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<meta property="og:image:alt"
+		content="Dodelido – Animal or color? Think fast! A penguin and a whale on yellow cards flank a meditating sloth on a purple card.">
 
-	<link rel="apple-touch-icon" sizes="180x180" href="icons/dodelido180x180.png">
-	<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon.png">
+	<link rel="apple-touch-icon" href="icons/192x192.png" />
+	<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 	<link rel="manifest" href="manifest.json">
 	<link rel="stylesheet" href="css/style.css">
-	<link rel="preconnect" href="https://fonts.gstatic.com">
-	<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Open+Sans&display=swap"
-		rel="stylesheet">
 
-	<script defer src="https://cloud.umami.is/script.js"
-		data-website-id="2392a451-203c-4d8a-a4f5-bd7d06f832af" data-domains="tehes.github.io"></script>
+	<script defer src="https://cloud.umami.is/script.js" data-website-id="2392a451-203c-4d8a-a4f5-bd7d06f832af"
+		data-domains="tehes.github.io"></script>
 </head>
 
-<body>
-	<header>
-		<h1><span>Do</span><span>de</span><span>li</span><span>do</span></h1>
-		<div class="start">Start!</div>
-		<div class="help">Hilfe</div>
-		<div id="gameScore" class="score">Score: <span>0</span></div>
-		<div id="highScore" class="score">Best: <span>0</span></div>
-		<div id="timer" class="score">Timer: <span>9</span><input type="range" min="3" max="9" step="3" value="9"></div>
-	</header>
+<body data-state="menu">
 	<main>
-		<div></div>
-		<div></div>
-		<div></div>
+		<header>
+			<h1><img src="svg/dodelido.svg" width="522" height="146" alt="Dodelido"></h1>
+			<button id="pause" title="Pause">
+				<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+					<title>Pause</title>
+					<rect x="5" y="3" width="5" height="18" rx="2.5"/>
+					<rect x="14" y="3" width="5" height="18" rx="2.5"/>
+				</svg>
+			</button>
+		</header>
+
+		<section class="scores">
+			<div id="gameScore">Score <strong>0</strong></div>
+			<div id="highScore">
+				<span><img src="svg/trophy.svg" width="26" height="24" alt="">Best</span>
+				<strong>0</strong>
+			</div>
+		</section>
+		<div id="timer"><div></div></div>
+
+		<section id="cards">
+			<button disabled></button>
+			<button disabled></button>
+			<button disabled></button>
+		</section>
+
+		<section id="menu">
+			<fieldset>
+				<legend>Time per turn</legend>
+				<div class="durations">
+					<label><input type="radio" name="duration" value="3"><span>3 sec</span></label>
+					<label><input type="radio" name="duration" value="6"><span>6 sec</span></label>
+					<label><input type="radio" name="duration" value="9" checked><span>9 sec</span></label>
+				</div>
+			</fieldset>
+			<button class="start primary" disabled>Start!</button>
+			<button class="help plain">How to play</button>
+		</section>
+
+		<section id="controls">
+			<div class="feedback"><span id="input"></span></div>
+			<div id="buttons">
+				<div class="animals">
+					<button data-animal="Alpaca" title="Alpaca"></button>
+					<button data-animal="Sloth" title="Sloth"></button>
+					<button data-animal="Turtle" title="Turtle"></button>
+					<button data-animal="Penguin" title="Penguin"></button>
+					<button data-animal="Whale" title="Whale"></button>
+				</div>
+				<div class="colors">
+					<button data-color="White" title="White"></button>
+					<button data-color="Blue" title="Blue"></button>
+					<button data-color="Yellow" title="Yellow"></button>
+					<button data-color="Green" title="Green"></button>
+					<button data-color="Purple" title="Purple"></button>
+				</div>
+				<div class="words">
+					<button>Nothing</button>
+					<button class="om">Om</button>
+					<button class="primary">Dodelido</button>
+				</div>
+			</div>
+		</section>
+
+		<section id="result">
+			<h2></h2>
+			<strong id="record" hidden>New high score!</strong>
+			<div class="comparison">
+				<p>Your answer <strong id="given"></strong></p>
+				<p>Correct answer <strong id="correct"></strong></p>
+			</div>
+			<button class="start primary">Play again</button>
+			<button class="back plain">Back to menu</button>
+		</section>
 	</main>
-	<section id="buttons">
+
+	<dialog id="pauseDialog" autofocus>
+		<h2>Paused</h2>
+		<button id="resume" class="primary">Resume</button>
+		<button class="help">How to play</button>
+		<button class="back plain">Back to menu</button>
+	</dialog>
+
+	<dialog id="helpDialog" autofocus>
+		<header>
+			<h2>How to play</h2>
+			<button id="closeHelp" class="plain" title="Close">×</button>
+		</header>
+		<p>Tap <strong>Start!</strong> to reveal three cards at once. After each correct answer, a new card lands
+			on the next pile, starting on the left and moving to the right. Only the top card of each pile counts.</p>
+		<h3>What appears most often?</h3>
 		<ul>
-			<li>Om</li>
-			<li>Nichts</li>
-			<li>Dodelido</li>
+			<li>Tap an <strong>animal</strong> if it appears more often than any single color.</li>
+			<li>Tap a <strong>color</strong> if it appears more often than any single animal.</li>
+			<li>Tap <strong>Dodelido</strong> if the most common animal and the most common color both appear
+				twice or both appear three times.</li>
+			<li>Tap <strong>Nothing</strong> if no animal or color repeats.</li>
 		</ul>
-		<ul>
-			<li>Alpaka<div data-animal="Alpaka"></div>
-			</li>
-			<li>Faultier<div data-animal="Faultier"></div>
-			</li>
-			<li>Schildkröte<div data-animal="Schildkröte"></div>
-			</li>
-			<li>Pinguin<div data-animal="Pinguin"></div>
-			</li>
-			<li>Wal<div data-animal="Wal"></div>
-			</li>
-		</ul>
-		<ul>
-			<li>Weiß <div data-color="Weiß"></div>
-			</li>
-			<li>Blau <div data-color="Blau"></div>
-			</li>
-			<li>Gelb <div data-color="Gelb"></div>
-			</li>
-			<li>Grün <div data-color="Grün"></div>
-			</li>
-			<li>Lila <div data-color="Lila"></div>
-			</li>
-		</ul>
-	</section>
-	<aside class="hidden">
-		<h3>Ziel des Spiels:</h3>
-		<p>Sammle so viele Punkte wie möglich, indem du die richtigen Antworten auf die Kombinationen der aufgedeckten
-			Karten gibst. Dein Ziel: den Highscore knacken!</p>
-		<h3>Spielablauf:</h3>
-		<ol>
-			<li>Starten: Klicke auf "Start!" und eine Karte wird aufgedeckt. Die beiden anderen Stapel bleiben zunächst
-				leer.</li>
-			<li>Karten legen: Jede neue Karte wird reihum auf den nächsten Stapel gelegt: erst auf den ersten, dann den
-				zweiten, und dann den dritten Stapel.</li>
-		</ol>
-		<h3>So wird gespielt:</h3>
-		<ul>
-			<li>Tiere zählen: Ist ein Tier häufiger als die anderen? Tippe auf dieses Tier.</li>
-			<li>Farben zählen: Ist eine Farbe häufiger als die anderen? Tippe auf diese Farbe.</li>
-			<li>Vergleichen: Haben Tiere und Farben dieselbe Anzahl? Tippe auf "Dodelido".</li>
-			<li>Kein klarer Sieger: Gibt es keine Mehrheit und kein Dodelido? Tippe auf "Nichts".</li>
-		</ul>
-		<h3>Spezialkarten:</h3>
-		<ul>
-			<li>T-Rex: Wenn ein T-Rex erscheint, sofort anklicken! Das Spielfeld wird danach zurückgesetzt.</li>
-			<li>Faultier: Jedes Faultier fügt ein "Om" zu deiner Antwort hinzu.<br>
-				<em>Beispiel:</em> Zwei Faultiere und drei gelbe Karten – du sagst: "Om Om Gelb".
-			</li>
-		</ul>
-		<h3>Zusätzliche Hinweise:</h3>
-		<ul>
-			<li>Timer: Ein Timer zählt die Zeit für jede Runde. Du kannst die Dauer des Timers im Spiel anpassen.</li>
-			<li>Animationen: Karten, die neu aufgedeckt werden, sind durch eine kleine Wackelanimation hervorgehoben.
-			</li>
-			<li>Leere Stapel: Leere Stapel müssen auch berücksichtigt werden, wenn du die Tiere und Farben zählst.</li>
-		</ul>
-		<h3>Spielende:</h3>
-		<p>Das Spiel endet, wenn die Zeit abläuft oder du einen Fehler machst. Schlage deinen eigenen Highscore und
-			werde zum Dodelido-Meister!</p>
-	</aside>
+		<h3>Special cards</h3>
+		<p><strong>Sloth</strong> – Tap <strong>Om</strong> once for each visible sloth before giving your answer.
+			With two sloths and a whale on three yellow cards, tap <strong>Om → Om → Yellow</strong>.</p>
+		<p><strong>T-Rex</strong> – Tap the T-Rex card immediately, even if a sloth is visible.
+			You keep your score and get three new cards. A T-Rex can only appear when a single card changes.</p>
+		<h3>Scoring</h3>
+		<p>Each correct answer earns you one point. The game ends when you tap the wrong answer or run out of time.
+			Each time limit has its own high score.</p>
+	</dialog>
+
 	<footer>
 		<span class="credit">
 			made by Tehes
