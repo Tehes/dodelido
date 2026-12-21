@@ -161,12 +161,36 @@ function showCard(slot, animal, color) {
 	slot.dataset.color = color;
 }
 
-function dealCard(index) {
-	const card = drawCard(animalList, cards[index]);
+function dealCard(index, card = drawCard(animalList, cards[index])) {
 	const slot = slots[index];
 	cards[index] = card;
 	showCard(slot, card.animal, card.color);
 	slot.classList.add("deal");
+}
+
+function dealNextCard() {
+	const available = [...slots.keys()].filter((index) => index !== lastSlot);
+	const firstSlot = available[Math.floor(Math.random() * available.length)];
+	const card = drawCard(animalList, cards[firstSlot]);
+	let nextSlot = firstSlot;
+
+	if (card.animal !== "T-Rex") {
+		const answerAt = (index) => getKeyword(cards.map((current, position) => position === index ? card : current));
+
+		// Use the same draw on another pile only if it avoids repeating the answer.
+		if (answerAt(firstSlot) === keyword) {
+			const alternative = available.find((index) => {
+				const current = cards[index];
+				return index !== firstSlot &&
+					(card.animal !== current.animal || card.color !== current.color) &&
+					answerAt(index) !== keyword;
+			});
+			nextSlot = alternative ?? firstSlot;
+		}
+	}
+
+	lastSlot = nextSlot;
+	dealCard(nextSlot, card);
 }
 
 function play() {
@@ -175,9 +199,7 @@ function play() {
 			dealCard(index);
 		}
 	} else {
-		const available = [...slots.keys()].filter((index) => index !== lastSlot);
-		lastSlot = available[Math.floor(Math.random() * available.length)];
-		dealCard(lastSlot);
+		dealNextCard();
 	}
 
 	keyword = getKeyword(cards);
