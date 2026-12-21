@@ -12,6 +12,7 @@ const AUTO_RELOAD_ON_SW_UPDATE = false; // let the app choose when to reload
 
 const cardColors = ["Purple", "White", "Blue", "Yellow", "Green"];
 const upperBounds = [20, 40, 60, 80, 100, 105];
+const questionMarkChance = 0.2;
 const tRexDurationsMs = { 3: 1000, 6: 1500, 9: 2000 };
 
 const cards = [];
@@ -75,16 +76,24 @@ function drawCard(animals, previousCard) {
 		color = cardColors[drawIndex(100)];
 	}
 
-	return { animal, color: animal === "T-Rex" ? "Black" : color };
+	return {
+		animal,
+		color: animal === "T-Rex" ? "Black" : color,
+		hasQuestionMark: animal !== "T-Rex" && Math.random() < questionMarkChance,
+	};
 }
 
 function getKeyword(cards) {
 	const animals = {};
 	const colors = {};
+	let prefix = "";
 
-	for (const { animal, color } of cards) {
+	for (const { animal, color, hasQuestionMark } of cards) {
 		if (animal === "T-Rex") {
 			return "T-Rex";
+		}
+		if (hasQuestionMark) {
+			prefix += "Um ";
 		}
 		animals[animal] = (animals[animal] || 0) + 1;
 		colors[color] = (colors[color] || 0) + 1;
@@ -92,7 +101,6 @@ function getKeyword(cards) {
 
 	const animalCount = Math.max(...Object.values(animals));
 	const colorCount = Math.max(...Object.values(colors));
-	const prefix = "Om ".repeat(animals.Sloth || 0);
 
 	if (animalCount === colorCount) {
 		return prefix + (animalCount > 1 ? "Dodelido" : "Nothing");
@@ -165,6 +173,7 @@ function dealCard(index, card = drawCard(animalList, cards[index])) {
 	const slot = slots[index];
 	cards[index] = card;
 	showCard(slot, card.animal, card.color);
+	slot.classList.toggle("question-mark", card.hasQuestionMark);
 	slot.classList.add("deal");
 }
 
@@ -224,7 +233,7 @@ function clearCards() {
 		delete slot.dataset.color;
 		delete slot.dataset.animal;
 		slot.disabled = true;
-		slot.classList.remove("deal");
+		slot.classList.remove("deal", "question-mark");
 	}
 }
 

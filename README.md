@@ -1,11 +1,11 @@
 # Dodelido
 
-| Home                   | Mid-game            | Game over         |
-| :--------------------: | :-----------------: | :---------------: |
-| ![Choose a time limit] | ![Om for the sloth] | ![New high score] |
+| Home                   | Mid-game                    | Game over         |
+| :--------------------: | :-------------------------: | :---------------: |
+| ![Choose a time limit] | ![Um for the question mark] | ![New high score] |
 
 [Choose a time limit]: img/home.png
-[Om for the sloth]: img/game.png
+[Um for the question mark]: img/game.png
 [New high score]: img/result.png
 
 Two blue penguins and a yellow whale. Do you tap the penguin, the blue key, or **Dodelido**?
@@ -36,11 +36,12 @@ Compare how often the most common animal appears with how often the most common 
 For the two blue penguins and the yellow whale, tap **Dodelido**. Both penguin and blue appear twice.
 If you see a blue penguin, a yellow whale and a green turtle, tap **Nothing**.
 
-### Two animals change the rules
+### Question marks and the T-Rex
 
-- **Sloth** – Tap **Om** once for each visible sloth before giving your answer.
-  With two sloths and a whale on three yellow cards, tap **Om → Om → Yellow**.
-- **T-Rex** – Tap the T-Rex card before the red bar runs out, even if a sloth is visible.
+- **Question marks** – Tap **Um** once for each visible **?** before giving your answer.
+  Any regular card can have a question mark. Count its animal and color as usual.
+  If a sloth, a whale and an alpaca are all yellow and two cards show a **?**, tap **Um → Um → Yellow**.
+- **T-Rex** – Ignore all question marks and tap the T-Rex card before the red bar runs out.
   You have **1 second** in 3-second mode, **1.5 seconds** in 6-second mode and **2 seconds** in 9-second mode.
   You keep your score and get three new cards. A T-Rex can only appear when a single card changes.
 

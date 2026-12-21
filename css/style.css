@@ -501,13 +501,62 @@ CARD STACK
 }
 
 #cards [data-animal] {
-	padding: 4%;
+	/* The 122 × 188 reference card has a 4px border on each side. */
+	--card-unit: min(100cqw / 114, 100cqh / 180);
+	position: relative;
+	container-type: size;
 	background-color: var(--color);
 	border: clamp(3px, 0.55dvh, 5px) solid #fff;
 	box-shadow: 0 var(--depth) #c6bcd6, 0 9px 14px var(--shadow);
 }
 
+#cards [data-animal="Alpaca"] {
+	--art-width: 64;
+	--offset-x: 2;
+	--offset-y: 2;
+}
+
+#cards [data-animal="Sloth"] {
+	--art-width: 100;
+	--offset-y: 7;
+}
+
+#cards [data-animal="Turtle"] {
+	--art-width: 79;
+	--offset-y: 6;
+}
+
+#cards [data-animal="Penguin"] {
+	--art-width: 96;
+	--offset-y: 7;
+}
+
+#cards [data-animal="Whale"] {
+	--art-width: 108;
+	--offset-y: 2;
+}
+
+#cards [data-animal]:not([data-animal="T-Rex"])::before {
+	width: calc(var(--art-width) * var(--card-unit));
+	background-size: contain;
+	transform: translate(calc(var(--offset-x, 0) * var(--card-unit)), calc(var(--offset-y) * var(--card-unit)));
+}
+
+#cards .question-mark::after {
+	/* Account for Fredoka's side bearing and line box around the 25-unit glyph. */
+	content: "?";
+	position: absolute;
+	top: calc(8 * var(--card-unit) - 0.16em);
+	right: calc(8 * var(--card-unit) - 0.014em);
+	color: #100d4a;
+	font-size: calc(34.82 * var(--card-unit));
+	font-weight: 700;
+	line-height: 1;
+	pointer-events: none;
+}
+
 #cards [data-animal="T-Rex"] {
+	padding: 4%;
 	border-color: #ff8555;
 }
 
