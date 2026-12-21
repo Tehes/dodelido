@@ -8,7 +8,7 @@ import { initServiceWorker } from "./service-worker-manager.js";
 Variables
 ---------------------------------------------------------------------------------------------------*/
 const USE_SERVICE_WORKER = true; // enable or disable SW for this project
-const AUTO_RELOAD_ON_SW_UPDATE = false; // let the app choose when to reload
+const AUTO_RELOAD_ON_SW_UPDATE = true;
 
 const cardColors = ["Purple", "White", "Blue", "Yellow", "Green"];
 const upperBounds = [20, 40, 60, 80, 100, 105];
