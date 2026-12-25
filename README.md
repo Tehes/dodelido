@@ -36,12 +36,12 @@ Compare how often the most common animal appears with how often the most common 
 For the two blue penguins and the yellow whale, tap **Dodelido**. Both penguin and blue appear twice.
 If you see a blue penguin, a yellow whale and a green turtle, tap **Nothing**.
 
-### Question marks and the T-Rex
+### Question marks, exclamation marks and the T-Rex
 
-- **Question marks** – Tap **Um** once for each visible **?** before giving your answer.
-  Any regular card can have a question mark. Count its animal and color as usual.
-  If a sloth, a whale and an alpaca are all yellow and two cards show a **?**, tap **Um → Um → Yellow**.
-- **T-Rex** – Ignore all question marks and tap the T-Rex card before the red bar runs out.
+- **Question marks and exclamation marks** – Each **!** cancels one **?**.
+  Tap **Um** once for each remaining **?** before giving your answer. Count all animals and colors as usual.
+  If all three cards are yellow and show **? ? !**, tap **Um → Yellow**. With **? ! !**, just tap **Yellow**.
+- **T-Rex** – Ignore all marks and tap the T-Rex card before the red bar runs out.
   You have **1 second** in 3-second mode, **1.5 seconds** in 6-second mode and **2 seconds** in 9-second mode.
   You keep your score and get three new cards. A T-Rex can only appear when a single card changes.
 

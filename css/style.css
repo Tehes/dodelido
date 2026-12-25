@@ -537,9 +537,9 @@ CARD STACK
 	transform: translate(calc(var(--offset-x, 0) * var(--card-unit)), calc(var(--offset-y, 0) * var(--card-unit)));
 }
 
-#cards [data-question-mark]::after {
+#cards [data-mark]::after {
 	/* Account for Fredoka's side bearing and line box around the 25-unit glyph. */
-	content: "?";
+	content: attr(data-mark);
 	position: absolute;
 	top: calc(8 * var(--card-unit) - 0.16em);
 	right: calc(8 * var(--card-unit) - 0.014em);
@@ -550,12 +550,12 @@ CARD STACK
 	pointer-events: none;
 }
 
-#cards [data-question-mark$="left"]::after {
+#cards [data-mark-corner$="left"]::after {
 	right: auto;
 	left: calc(8 * var(--card-unit) - 0.005em);
 }
 
-#cards [data-question-mark^="bottom"]::after {
+#cards [data-mark-corner^="bottom"]::after {
 	top: auto;
 	bottom: calc(8 * var(--card-unit) - 0.122em);
 }

@@ -13,7 +13,8 @@ const AUTO_RELOAD_ON_SW_UPDATE = true;
 const cardColors = ["Purple", "White", "Blue", "Yellow", "Green"];
 const tRexChance = 5 / 106;
 const questionMarkChance = 0.2;
-const questionMarkCorners = ["top-left", "top-right", "bottom-left", "bottom-right"];
+const exclamationMarkChance = 0.15;
+const markCorners = ["top-left", "top-right", "bottom-left", "bottom-right"];
 const tRexDurationsMs = { 3: 1000, 6: 1500, 9: 2000 };
 
 const cards = [];
@@ -64,7 +65,7 @@ functions
 function drawCard(animals, previousCard) {
 	// Roll once per replacement so duplicate redraws never increase the T-Rex odds.
 	if (previousCard && Math.random() < tRexChance) {
-		return { animal: "T-Rex", color: "Black", questionMark: null };
+		return { animal: "T-Rex", color: "Black", mark: null };
 	}
 
 	// The last entry in the animal list is the T-Rex.
@@ -75,31 +76,41 @@ function drawCard(animals, previousCard) {
 		color = cardColors[Math.floor(Math.random() * cardColors.length)];
 	} while (previousCard && animal === previousCard.animal && color === previousCard.color);
 
+	const roll = Math.random();
+	let mark = null;
+	if (roll < questionMarkChance) {
+		mark = "?";
+	} else if (roll < questionMarkChance + exclamationMarkChance) {
+		mark = "!";
+	}
+
 	return {
 		animal,
 		color,
-		questionMark: Math.random() < questionMarkChance
-			? questionMarkCorners[Math.floor(Math.random() * questionMarkCorners.length)]
-			: null,
+		mark,
+		markCorner: mark ? markCorners[Math.floor(Math.random() * markCorners.length)] : null,
 	};
 }
 
 function getKeyword(cards) {
 	const animals = {};
 	const colors = {};
-	let prefix = "";
+	let umCount = 0;
 
-	for (const { animal, color, questionMark } of cards) {
+	for (const { animal, color, mark } of cards) {
 		if (animal === "T-Rex") {
 			return "T-Rex";
 		}
-		if (questionMark) {
-			prefix += "Um ";
+		if (mark === "?") {
+			umCount++;
+		} else if (mark === "!") {
+			umCount--;
 		}
 		animals[animal] = (animals[animal] || 0) + 1;
 		colors[color] = (colors[color] || 0) + 1;
 	}
 
+	const prefix = "Um ".repeat(Math.max(0, umCount));
 	const animalCount = Math.max(...Object.values(animals));
 	const colorCount = Math.max(...Object.values(colors));
 
@@ -174,10 +185,12 @@ function dealCard(index, card = drawCard(animalList, cards[index])) {
 	const slot = slots[index];
 	cards[index] = card;
 	showCard(slot, card.animal, card.color);
-	if (card.questionMark) {
-		slot.dataset.questionMark = card.questionMark;
+	if (card.mark) {
+		slot.dataset.mark = card.mark;
+		slot.dataset.markCorner = card.markCorner;
 	} else {
-		delete slot.dataset.questionMark;
+		delete slot.dataset.mark;
+		delete slot.dataset.markCorner;
 	}
 	slot.classList.add("deal");
 }
@@ -264,7 +277,8 @@ function clearCards() {
 	for (const slot of slots) {
 		delete slot.dataset.color;
 		delete slot.dataset.animal;
-		delete slot.dataset.questionMark;
+		delete slot.dataset.mark;
+		delete slot.dataset.markCorner;
 		slot.disabled = true;
 		slot.classList.remove("deal");
 	}
