@@ -200,21 +200,23 @@ function chooseSlot(card, firstSlot, available) {
 		return firstSlot;
 	}
 
-	// Prefer a new final word, then a different number of "Um" taps.
+	const hasCancellation = (layout) => layout.some((c) => c.mark === "?") && layout.some((c) => c.mark === "!");
+	const hadCancellation = hasCancellation(cards);
 	const previousWord = keyword.split(" ").at(-1);
 	const scoreAt = (index) => {
-		const answer = getKeyword(cards.map((current, position) => position === index ? card : current));
-		if (answer === keyword) {
-			return 0;
-		}
-		return answer.split(" ").at(-1) === previousWord ? 1 : 2;
+		const layout = cards.map((current, position) => position === index ? card : current);
+		const answer = getKeyword(layout);
+		const wordChanged = answer.split(" ").at(-1) !== previousWord;
+		const cancellation = card.mark !== null && hasCancellation(layout);
+
+		// Each priority outweighs all lower ones combined.
+		return (wordChanged ? 8 : 0) +
+			(cancellation && !hadCancellation ? 4 : 0) +
+			(answer !== keyword ? 2 : 0) +
+			(cancellation && hadCancellation ? 1 : 0);
 	};
 
 	let bestScore = scoreAt(firstSlot);
-	if (bestScore === 2) {
-		return firstSlot;
-	}
-
 	const alternatives = [];
 	for (const index of available) {
 		const current = cards[index];
