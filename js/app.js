@@ -11,7 +11,7 @@ const USE_SERVICE_WORKER = true; // enable or disable SW for this project
 const AUTO_RELOAD_ON_SW_UPDATE = true;
 
 const cardColors = ["Purple", "White", "Blue", "Yellow", "Green"];
-const upperBounds = [20, 40, 60, 80, 100, 105];
+const tRexChance = 5 / 106;
 const questionMarkChance = 0.2;
 const questionMarkCorners = ["top-left", "top-right", "bottom-left", "bottom-right"];
 const tRexDurationsMs = { 3: 1000, 6: 1500, 9: 2000 };
@@ -61,27 +61,24 @@ functions
 
 // Card draws and game rules
 
-function drawIndex(max) {
-	// The first interval includes zero and the last five rolls are reserved for the T-Rex.
-	const roll = Math.floor(Math.random() * (max + 1));
-	return upperBounds.findIndex((limit) => roll <= limit);
-}
-
 function drawCard(animals, previousCard) {
-	let animal = animals[drawIndex(previousCard ? 105 : 100)];
-	let color = cardColors[drawIndex(100)];
-
-	// Redraw only regular cards so a duplicate doesn't increase the T-Rex odds.
-	while (previousCard && animal === previousCard.animal && color === previousCard.color) {
-		animal = animals[drawIndex(100)];
-		color = cardColors[drawIndex(100)];
+	// Roll once per replacement so duplicate redraws never increase the T-Rex odds.
+	if (previousCard && Math.random() < tRexChance) {
+		return { animal: "T-Rex", color: "Black", questionMark: null };
 	}
 
-	const hasQuestionMark = animal !== "T-Rex" && Math.random() < questionMarkChance;
+	// The last entry in the animal list is the T-Rex.
+	let animal;
+	let color;
+	do {
+		animal = animals[Math.floor(Math.random() * (animals.length - 1))];
+		color = cardColors[Math.floor(Math.random() * cardColors.length)];
+	} while (previousCard && animal === previousCard.animal && color === previousCard.color);
+
 	return {
 		animal,
-		color: animal === "T-Rex" ? "Black" : color,
-		questionMark: hasQuestionMark
+		color,
+		questionMark: Math.random() < questionMarkChance
 			? questionMarkCorners[Math.floor(Math.random() * questionMarkCorners.length)]
 			: null,
 	};
@@ -185,29 +182,56 @@ function dealCard(index, card = drawCard(animalList, cards[index])) {
 	slot.classList.add("deal");
 }
 
+function chooseSlot(card, firstSlot, available) {
+	if (card.animal === "T-Rex") {
+		return firstSlot;
+	}
+
+	// Prefer a new final word, then a different number of "Um" taps.
+	const previousWord = keyword.split(" ").at(-1);
+	const scoreAt = (index) => {
+		const answer = getKeyword(cards.map((current, position) => position === index ? card : current));
+		if (answer === keyword) {
+			return 0;
+		}
+		return answer.split(" ").at(-1) === previousWord ? 1 : 2;
+	};
+
+	let bestScore = scoreAt(firstSlot);
+	if (bestScore === 2) {
+		return firstSlot;
+	}
+
+	const alternatives = [];
+	for (const index of available) {
+		const current = cards[index];
+		if (index === firstSlot || (card.animal === current.animal && card.color === current.color)) {
+			continue;
+		}
+
+		const score = scoreAt(index);
+		if (score > bestScore) {
+			bestScore = score;
+			alternatives.length = 0;
+			alternatives.push(index);
+		} else if (score === bestScore && alternatives.length > 0) {
+			alternatives.push(index);
+		}
+	}
+
+	// Keep the initial pile on a tie. Only randomize equally good improvements.
+	if (alternatives.length > 1) {
+		return alternatives[Math.floor(Math.random() * alternatives.length)];
+	}
+	return alternatives[0] ?? firstSlot;
+}
+
 function dealNextCard() {
 	const available = [...slots.keys()].filter((index) => index !== lastSlot);
 	const firstSlot = available[Math.floor(Math.random() * available.length)];
 	const card = drawCard(animalList, cards[firstSlot]);
-	let nextSlot = firstSlot;
-
-	if (card.animal !== "T-Rex") {
-		const answerAt = (index) => getKeyword(cards.map((current, position) => position === index ? card : current));
-
-		// Use the same draw on another pile only if it avoids repeating the answer.
-		if (answerAt(firstSlot) === keyword) {
-			const alternative = available.find((index) => {
-				const current = cards[index];
-				return index !== firstSlot &&
-					(card.animal !== current.animal || card.color !== current.color) &&
-					answerAt(index) !== keyword;
-			});
-			nextSlot = alternative ?? firstSlot;
-		}
-	}
-
-	lastSlot = nextSlot;
-	dealCard(nextSlot, card);
+	lastSlot = chooseSlot(card, firstSlot, available);
+	dealCard(lastSlot, card);
 }
 
 function play() {
