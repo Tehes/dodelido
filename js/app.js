@@ -16,6 +16,8 @@ const questionMarkChance = 0.2;
 const exclamationMarkChance = 0.15;
 const markCorners = ["top-left", "top-right", "bottom-left", "bottom-right"];
 const tRexDurationsMs = { 3: 1000, 6: 1500, 9: 2000 };
+const timingHistory = { times: [], timeouts: [] };
+const gameTimes = [];
 
 const cards = [];
 let animalList;
@@ -123,6 +125,85 @@ function getKeyword(cards) {
 	return prefix + Object.keys(counts).find((name) => counts[name] === highestCount);
 }
 
+// Timer recommendations and game statistics
+
+function percentile90(times) {
+	const sorted = [...times].sort((a, b) => a - b);
+	return sorted[Math.ceil(sorted.length * 0.9) - 1];
+}
+
+function recommendedDuration() {
+	const { times, timeouts } = timingHistory;
+	let seconds = timerDuration;
+	if (times.length >= 10) {
+		const p90 = percentile90(times);
+		seconds = p90 <= 2700 ? 3 : p90 <= 5400 ? 6 : 9;
+	}
+
+	// Successful answers alone underestimate the time needed when the clock keeps running out.
+	if (timeouts.filter((limit) => limit >= 6).length >= 2) {
+		return 9;
+	}
+	if (timeouts.filter((limit) => limit >= 3).length >= 2) {
+		return Math.max(seconds, 6);
+	}
+	return seconds;
+}
+
+function saveTimingHistory(reason) {
+	timingHistory.times = timingHistory.times.concat(gameTimes).slice(-50);
+	if (reason && keyword !== "T-Rex") {
+		timingHistory.timeouts.push(reason === "Timeout" ? timerDuration : 0);
+		timingHistory.timeouts = timingHistory.timeouts.slice(-3);
+	}
+	try {
+		localStorage.setItem("Dodelido_timingHistory", JSON.stringify(timingHistory));
+	} catch (error) {
+		console.warn("Could not save timing history:", error);
+	}
+}
+
+function failedPattern() {
+	const word = keyword.split(" ").at(-1);
+	if (word === "T-Rex" || word === "Nothing") {
+		return word;
+	}
+	const animals = new Set(cards.map((card) => card.animal)).size;
+	const colors = new Set(cards.map((card) => card.color)).size;
+	if (word === "Dodelido") {
+		if (animals === 1) {
+			return "TripleDodelido";
+		}
+		const pairs = new Set(cards.map((card) => `${card.animal}:${card.color}`));
+		return pairs.size === 2 ? "IdenticalPairDodelido" : "DistributedDodelido";
+	}
+	const feature = animals < colors ? "Animal" : "Color";
+	if (Math.min(animals, colors) === 2) {
+		return `Pair${feature}`;
+	}
+	return Math.max(animals, colors) === 2 ? `ThreeVsTwo${feature}` : `Triple${feature}`;
+}
+
+async function trackGame(reason) {
+	const data = {
+		TimeLimit: timerDuration,
+		Score: gameScore,
+		RecommendedTime: recommendedDuration(),
+		GameOverReason: reason,
+		FailedPattern: failedPattern(),
+	};
+	if (gameTimes.length) {
+		const average = gameTimes.reduce((sum, time) => sum + time, 0) / gameTimes.length;
+		data.AverageResponseTime = Math.round(average) / 1000;
+		data.P90ResponseTime = percentile90(gameTimes) / 1000;
+	}
+	try {
+		await globalThis.umami?.track("Dodelido", data);
+	} catch (error) {
+		console.warn("Could not track game:", error);
+	}
+}
+
 // Timer, rounds and scoring
 
 function selectDuration() {
@@ -151,8 +232,9 @@ function saveScore() {
 	}
 }
 
-function finishGame(timedOut) {
+function finishGame(reason) {
 	cancelAnimationFrame(timerFrame);
+	const timedOut = reason === "Timeout";
 	if (timedOut) {
 		timerFill.style.transform = "translateX(-100%)";
 	}
@@ -164,12 +246,14 @@ function finishGame(timedOut) {
 	resultTitle.textContent = timedOut ? "Time’s up!" : "Not quite!";
 	given.textContent = input ? input.replaceAll(" ", " → ") : "–";
 	correct.textContent = keyword === "T-Rex" ? "Tap the T-Rex" : keyword.replaceAll(" ", " → ");
+	saveTimingHistory(reason);
+	trackGame(reason);
 }
 
 function updateTimer() {
 	const fraction = (deadline - performance.now()) / turnDurationMs;
 	if (fraction <= 0) {
-		finishGame(true);
+		finishGame("Timeout");
 		return;
 	}
 	timerFill.style.transform = `translateX(${(fraction - 1) * 100}%)`;
@@ -288,6 +372,7 @@ function clearCards() {
 
 function startGame() {
 	clearCards();
+	gameTimes.length = 0;
 	gameScore = 0;
 	displayGameScore.textContent = gameScore;
 	body.dataset.state = "playing";
@@ -297,8 +382,14 @@ function startGame() {
 function showMenu() {
 	if (body.dataset.state === "paused") {
 		saveScore();
+		saveTimingHistory();
 		pauseDialog.close();
 	}
+	const recommended = recommendedDuration();
+	for (const radio of durationOptions) {
+		radio.checked = Number(radio.value) === recommended;
+	}
+	selectDuration();
 	body.dataset.state = "menu";
 	clearCards();
 	showCard(slots[0], "Penguin", "Yellow");
@@ -313,7 +404,7 @@ function pauseGame() {
 	cancelAnimationFrame(timerFrame);
 	remaining = deadline - performance.now();
 	if (remaining <= 0) {
-		finishGame(true);
+		finishGame("Timeout");
 		return;
 	}
 	body.dataset.state = "paused";
@@ -337,8 +428,9 @@ function answer(event) {
 		return;
 	}
 	// A tap can arrive after the deadline but before the next animation frame.
-	if (performance.now() >= deadline) {
-		finishGame(true);
+	const timeLeft = deadline - performance.now();
+	if (timeLeft <= 0) {
+		finishGame("Timeout");
 		return;
 	}
 
@@ -349,10 +441,18 @@ function answer(event) {
 		return;
 	}
 
+	const expectsUm = keyword.slice(input.length).trimStart().startsWith("Um ");
 	input = `${input} ${value}`.trim();
 	if (!keyword.startsWith(input)) {
-		finishGame(false);
+		if (keyword === "T-Rex") {
+			finishGame("WrongAnswer");
+		} else if (expectsUm) {
+			finishGame("MissingUm");
+		} else {
+			finishGame(value === "Um" ? "ExtraUm" : "WrongAnswer");
+		}
 	} else if (keyword === input) {
+		gameTimes.push(Math.round(turnDurationMs - timeLeft));
 		gameScore++;
 		displayGameScore.textContent = gameScore;
 		displayGameScore.classList.add("pop");
@@ -368,17 +468,20 @@ async function init() {
 		autoReloadOnSwUpdate: AUTO_RELOAD_ON_SW_UPDATE,
 	});
 
+	timerDuration = Number(durations.querySelector(":checked").value);
 	try {
-		const saved = localStorage.getItem("Dodelido_timerDuration");
-		for (const radio of durationOptions) {
-			if (radio.value === saved) {
-				radio.checked = true;
-			}
+		const saved = Number(localStorage.getItem("Dodelido_timerDuration"));
+		if ([3, 6, 9].includes(saved)) {
+			timerDuration = saved;
+		}
+		const history = JSON.parse(localStorage.getItem("Dodelido_timingHistory"));
+		if (Array.isArray(history?.times) && Array.isArray(history.timeouts)) {
+			timingHistory.times = history.times.filter((ms) => Number.isFinite(ms) && ms >= 0 && ms <= 9000).slice(-50);
+			timingHistory.timeouts = history.timeouts.filter((limit) => [0, 3, 6, 9].includes(limit)).slice(-3);
 		}
 	} catch (error) {
-		console.warn("Could not read the timer duration:", error);
+		console.warn("Could not read timer settings:", error);
 	}
-	selectDuration();
 	showMenu();
 
 	durations.addEventListener("change", () => {
