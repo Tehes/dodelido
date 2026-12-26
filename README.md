@@ -47,8 +47,9 @@ If you see a blue penguin, a yellow whale and a green turtle, tap **Nothing**.
 
 ## High scores and offline play
 
-After 10 correct answers, the menu suggests a time limit based on your last 50 correct answers
-or as many as you have played. The timer leaves a 10% margin for 90% of those answers when possible.
+The menu remembers your choice until you have 50 correct answers across games.
+It then suggests a time limit based on your last 50 correct answers.
+The timer leaves a 10% margin for 90% of those answers when possible.
 Repeated timeouts can raise the suggested limit. Pauses and T-Rex turns do not count.
 You can always choose a different limit. **Play again** keeps the same timer.
 

@@ -16,6 +16,7 @@ const questionMarkChance = 0.2;
 const exclamationMarkChance = 0.15;
 const markCorners = ["top-left", "top-right", "bottom-left", "bottom-right"];
 const tRexDurationsMs = { 3: 1000, 6: 1500, 9: 2000 };
+const timingWindowSize = 50;
 const timingHistory = { times: [], timeouts: [] };
 const gameTimes = [];
 
@@ -134,11 +135,11 @@ function percentile90(times) {
 
 function recommendedDuration() {
 	const { times, timeouts } = timingHistory;
-	let seconds = timerDuration;
-	if (times.length >= 10) {
-		const p90 = percentile90(times);
-		seconds = p90 <= 2700 ? 3 : p90 <= 5400 ? 6 : 9;
+	if (times.length < timingWindowSize) {
+		return null;
 	}
+	const p90 = percentile90(times);
+	const seconds = p90 <= 2700 ? 3 : p90 <= 5400 ? 6 : 9;
 
 	// Successful answers alone underestimate the time needed when the clock keeps running out.
 	if (timeouts.filter((limit) => limit >= 6).length >= 2) {
@@ -151,7 +152,7 @@ function recommendedDuration() {
 }
 
 function saveTimingHistory(reason) {
-	timingHistory.times = timingHistory.times.concat(gameTimes).slice(-50);
+	timingHistory.times = timingHistory.times.concat(gameTimes).slice(-timingWindowSize);
 	if (reason && keyword !== "T-Rex") {
 		timingHistory.timeouts.push(reason === "Timeout" ? timerDuration : 0);
 		timingHistory.timeouts = timingHistory.timeouts.slice(-3);
@@ -188,10 +189,13 @@ async function trackGame(reason) {
 	const data = {
 		TimeLimit: timerDuration,
 		Score: gameScore,
-		RecommendedTime: recommendedDuration(),
 		GameOverReason: reason,
 		FailedPattern: failedPattern(),
 	};
+	const recommended = recommendedDuration();
+	if (recommended !== null) {
+		data.RecommendedTime = recommended;
+	}
 	if (gameTimes.length) {
 		const average = gameTimes.reduce((sum, time) => sum + time, 0) / gameTimes.length;
 		data.AverageResponseTime = Math.round(average) / 1000;
@@ -385,7 +389,7 @@ function showMenu() {
 		saveTimingHistory();
 		pauseDialog.close();
 	}
-	const recommended = recommendedDuration();
+	const recommended = recommendedDuration() ?? timerDuration;
 	for (const radio of durationOptions) {
 		radio.checked = Number(radio.value) === recommended;
 	}
@@ -476,7 +480,8 @@ async function init() {
 		}
 		const history = JSON.parse(localStorage.getItem("Dodelido_timingHistory"));
 		if (Array.isArray(history?.times) && Array.isArray(history.timeouts)) {
-			timingHistory.times = history.times.filter((ms) => Number.isFinite(ms) && ms >= 0 && ms <= 9000).slice(-50);
+			timingHistory.times = history.times.filter((ms) => Number.isFinite(ms) && ms >= 0 && ms <= 9000)
+				.slice(-timingWindowSize);
 			timingHistory.timeouts = history.timeouts.filter((limit) => [0, 3, 6, 9].includes(limit)).slice(-3);
 		}
 	} catch (error) {
